@@ -1,5 +1,5 @@
 /* keeps the whole game on the phone, so it opens without internet. A new version is fetched quietly and used the next time it opens */
-const V='oc-cc635f5dd9',F=['./','p1.js','p2.js','p3.js','p4.js','p5.js','p6.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+const V='oc-0b5cd2d2aa',F=['./','p1.js?1779a4f3','p2.js?ff46efca','p3.js?d5ffc24d','p4.js?fe38b2a0','p5.js?3c33ef5b','p6.js?7cd218f2','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(async u=>{/* a piece that has not changed is not downloaded again */const o=u.includes('?')&&await caches.match(u);if(o)return c.put(u,o);const r=await fetch(new Request(u,{cache:'reload'}));if(!r.ok)throw Error(u);return c.put(u,r)}))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n.startsWith('oc-')).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;e.respondWith(caches.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const q=e.request.mode==='navigate'?'./':e.request;e.respondWith(caches.open(V).then(c=>c.match(q,{ignoreSearch:true})).then(r=>r||caches.match(q,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
