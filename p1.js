@@ -1048,7 +1048,7 @@ function contact(i,r){
   const reach=.55+.15*sk.footwork/100,want=c.x*H-g.K[0]-(i.cx||0),off=Math.abs(want)-reach,line=(c.x-i.bx)*H,high=c.y-g.K[1];// line: how far the ball is from where he put the bat
   let u=HALF*err/(.130*W)+line+(off>0?Math.sign(want)*off*.5:0)+(Math.abs(high)>.45?(Math.abs(high)-.45)*.25*Math.sign(err||1):0);const a=Math.abs(u),q=a/HALF,o={t,c,u,q,st,kind,err,W,miss:false};
   o.zone=a<=HALF*.31?3:a<=HALF*.63?2:a<=HALF?1:a<=HALF+BALL*.95?0:-1;if(o.zone<0){o.miss=true;return o}
-  const pw=.80+.25*sk.power/100,sprd=mix(8,2,sk.placement/100);let th=i.aim*H,sp,el;
+  const pw=(.80+.25*sk.power/100)*(i.pw||1)*(kind==='lof'&&i.pl?i.pl:1),sprd=mix(8,2,sk.placement/100)+(i.sc||0);let th=i.aim*H,sp,el;
   if(o.zone===0){const k=(a-HALF)/(BALL*.95),out=u>0;o.edge=out?'outside':'inside';th=(out?1:-1)*mix(116,out?174:178,k)+r.g()*3;sp=D.v2*mix(.5,.86,k);el=3+r.g()*7;
     if(kind==='lof'&&k<.62){o.edge='top';sp=15+r()*9;el=48+r()*24;th=(out?1:-1)*(60+r()*100)}else if(kind==='def'){sp*=mix(.75,.5,sk.defence/100);el-=5}}
   else{const e=err*1000/(125*W);th+=e*24+r.g()*sprd*.5;const beh=Math.abs(i.aim)>118,k=cl((q-.31)/.69,0,1);
@@ -1068,7 +1068,7 @@ function behind(D,i,o){
   // leg-before, clause 36.1: pitched in line or outside off, met in line (or no stroke), and would have hit
   const off=x=>x*H>.114+BALL,inl=x=>Math.abs(x)<=.114+BALL,full=D.zb>hit.p.z,pitch=full||inl(D.xb)||off(D.xb),impact=inl(hit.x)||(off(hit.x)&&!!i.leave),out=hit.part!=='helmet'&&pitch&&impact&&half;
   return{what:'body',part:hit.part,p:hit.p,w,lbw:out,why:{pitch:full?'Full toss':inl(D.xb)?'Pitched in line':off(D.xb)?'Pitched outside off':'Pitched outside leg',impact:inl(hit.x)?'hit in line':off(hit.x)?'hit outside off':'hit outside leg',stumps:half?'hitting the stumps':'missing the stumps'}}}
-const isWide=(D,H,moved)=>{const c=D.at(D.tz(0));return c.y>1.82||c.x*H>.92||c.x*H<-.42-Math.max(0,-moved*H)};
+const isWide=(D,H,moved)=>{const c=D.at(D.tz(0));/* limited-overs rule: down the leg side it is a wide as soon as it misses the bat and the batter and passes outside leg stump */return c.y>1.82||c.x*H>.92+Math.max(0,moved*H)||c.x*H<-.24-Math.max(0,-moved*H)};
 const isShort=D=>{const c=D.at(D.tz(0));return c.y>1.5&&!D.spin};
 /* ---- the ball in the field ---- */
 function path(p,v){const a=[];let q={...p},w={...v},b=0;for(let i=0;i<1500;i++){if(i%2===0)a.push({x:q.x,y:q.y,z:q.z,b});const s=Math.hypot(w.x,w.y,w.z);
@@ -1269,7 +1269,7 @@ if(typeof module!=='undefined')module.exports=AI;
 /* One match, one ball at a time. The picture only reads it. The same object runs live, in fast-forward and in the tests. */
 const SIM=(()=>{
 const N=typeof module!=='undefined',R=N?require('./rules.js'):RULES,E=N?require('./engine.js'):ENGINE,Q=N?require('./players.js'):SQUADS,A=N?require('./ai.js'):AI,{cl,mix}=E,H_=1/120;
-const LEVEL=[{n:'Easy',w:2.6,ai:150,rate:.43,early:.34,late:.35},{n:'Normal',w:1.5,ai:113,rate:.52,early:.05,late:.8},{n:'Hard',w:.95,ai:97,rate:.62,early:0,late:1}],SWT=.09;// the right moment is this long before contact: about when the eye says now
+const LEVEL=[{n:'Easy',w:2.6,ai:150,rate:.43,early:.34,late:.35},{n:'Normal',w:1.5,ai:113,rate:.52,early:.05,late:.8},{n:'Hard',w:.95,ai:97,rate:.62,early:0,late:1}],LEVELM=[{n:'Easy',w:1.3,ai:130,rate:.5,early:.03,late:.95,mp:1,pw:.76,pl:1.25,sc:5},{n:'Normal',w:.95,ai:106,rate:.58,early:0,late:1,mp:1,pw:.68,pl:1.35,sc:9},{n:'Hard',w:.72,ai:95,rate:.66,early:0,late:1,mp:1,pw:.66,pl:1.37,sc:12}],lvl=S=>(S.hum?LEVELM:LEVEL)[S.level],/* between friends the bat is harder work */SWT=.09;// the right moment is this long before contact: about when the eye says now
 const num=S=>S.balls;// balls sent down in the match, legal or not
 const team=(S,k)=>Q.TEAMS[S.t[k]],inn=S=>R.I(S.m),batT=S=>team(S,inn(S).bat),bowT=S=>team(S,1-inn(S).bat),human=(S,k)=>S.hum?S.hum[k].length>0:k===0,mine=S=>human(S,inn(S).bat);// is a real person batting
 /* t: [user's team, other team]. first: 0 if the user's team bats first */
@@ -1285,7 +1285,7 @@ const legalField=(S,name,H)=>R.field(S.m.profile,S.overs,inn(S).legal,slotsOf(S,
 /* a delivery being played */
 class Ball{
   constructor(S,b,o={}){// b: {k, aim, rq, late: seconds the user let go after the right moment}
-    this.S=S;const n=inn(S),bt=batT(S),bo=bowT(S);this.si=R.striker(n);this.oi=R.other(n);this.p=bt.pl[this.si];this.q=bt.pl[this.oi];this.bi=n.bowler;this.b=bo.pl[this.bi];this.H=hand(this.p);this.r=rand(S,1);this.free=n.free;this.level=LEVEL[S.level];
+    this.S=S;const n=inn(S),bt=batT(S),bo=bowT(S);this.si=R.striker(n);this.oi=R.other(n);this.p=bt.pl[this.si];this.q=bt.pl[this.oi];this.bi=n.bowler;this.b=bo.pl[this.bi];this.H=hand(this.p);this.r=rand(S,1);this.free=n.free;this.level=lvl(S);
     this.user=o.user??(mine(S)&&(S.both||this.si===S.lead));this.runUser=o.user!==undefined?o.user&&S.running:mine(S)&&S.running;this.rate=mine(S)||o.user?this.level.rate:Math.min(.78,this.level.rate+.12);if(E.spinner(this.b))this.rate=Math.min(.85,this.rate*1.12);
     this.kind=b;this.D=E.bowl(this.b,b.k,b.aim,b.rq,{pit:S.pit,legal:n.legal,dew:S.tod==='night'&&S.m.cur===1},this.r);this.nb=b.late>.19||this.r()<(b.late===undefined?.005:0)?'He overstepped':'';if(E.isShort(this.D)&&n.short>=1)this.nb='Second short ball of the over';this.short=E.isShort(this.D);
     this.men=men(S,this.H);this.cx=0;this.cz=0;this.T=0;this.t=0;this.phase='fly';this.sw=null;this.play=null;this.done=null;this.log=[];this.setRef(false);
@@ -1298,7 +1298,7 @@ class Ball{
   swing(kind,aim,o={}){if(this.sw||this.phase!=='fly')return null;const D=this.D,H=this.H,left=(this.tc-this.T)/this.rate;if(left>this.tc/this.rate*.78)return null;const err=o.err??SWT-left;
     const y=D.at(D.tz(-.6)).y,a=((aim*H+540)%360)-180,A_={x:D.at(this.tc).x*H-this.cx*H,y:o.see?o.see.y:y,zb:o.see?o.see.zb:D.zb,spin:D.spin,un:!!o.un,adv:!!o.adv},st=o.foot&&!o.adv&&!o.un?E.named(o.foot,o.pick,kind,a,A_):E.choose(kind,a,A_),g=E.geo(st.n),zc=g.K[2]+this.cz+(o.adv?-1.35:0);
     const c=D.at(D.tz(zc)),bx=o.x===undefined?c.x:o.x+(o.dx||0)*(zc+.8),sk=this.p.sk,reach=.55+.15*sk.footwork/100,max=x=>cl(x-g.K[0]*H-this.cx,-reach,reach)+this.cx+g.K[0]*H;
-    if(st.a!==undefined)aim=st.a*H;const k=E.contact({D,st,kind,err,aim,hand:H,bx:max(bx),cx:this.cx*H,cz:this.cz,adv:o.adv,sk,level:o.see?1:this.level.w},this.r);
+    if(st.a!==undefined)aim=st.a*H;const k=E.contact({D,st,kind,err,aim,hand:H,bx:max(bx),cx:this.cx*H,cz:this.cz,adv:o.adv,sk,level:o.see?1:this.level.w,...(this.level.mp?{pw:this.level.pw,pl:this.level.pl,sc:this.level.sc}:{})},this.r);
     this.sw={kind,aim,err,st,k,bx:max(bx),adv:!!o.adv,un:!!o.un,at:this.T,Tc:Math.max(k.t,this.T)};this.ev('stroke',{n:st.n,err});return this.sw}
   step(){if(this.phase==='over')return;this.t+=H_;
     if(this.phase==='fly'){this.T+=H_*this.rate;const D=this.D,z=D.at(this.T).z,w=this.want;
@@ -1314,7 +1314,7 @@ class Ball{
     this.begin({p:{x:k.c.x,y:Math.max(.06,k.c.y),z:k.c.z},v:k.v})}
   body(b){this.hit=b;this.ev('body',{part:b.part});if(b.lbw&&!this.nb&&!this.free)return this.end({out:{how:'lbw',who:'striker'},lbw:b.why});const r=this.r,s=(b.part==='pad'?.24:.3)*this.D.v2;if(!this.sw){this.nolb=true}
     this.begin({p:b.p,v:{x:(r()-.45)*s*1.5*(this.H),y:.6+r(),z:(r()-.4)*s},leg:true,noc:true})}
-  through(){const D=this.D,k=this.men[9],c=D.at(this.T),wide=E.isWide(D,this.H,this.cx)&&!this.nb&&!this.sw;this.ev('keeper');
+  through(){const D=this.D,k=this.men[9],c=D.at(this.T),wide=E.isWide(D,this.H,this.cx)&&!this.nb;this.ev('keeper');
     if(this.sw&&this.sw.adv&&!this.nb){const p=cl(.52+.45*k.p.sk.catching/100,0,.97);if(k.z<5&&this.r()<p){this.ev('stumping');return this.end({wide,out:{how:'stumped',who:'striker'}})}}
     if(this.r()<.004+.02*(1-k.p.sk.ground/100)+(wide?.03:0)){this.bye=true;this.wide=wide;this.ev('byes');const s=D.v2*.55;return this.begin({p:{x:c.x,y:.25,z:k.z+.4},v:{x:(this.r()-.5)*8,y:.5,z:s},noc:true})}
     this.end({wide})}
@@ -1336,7 +1336,7 @@ function autoField(S){const r=rand(S,3);S.field=A.field(view(S),r)}
 const aiBowl=S=>A.bowl(bowT(S).pl[inn(S).bowler],view(S),hand(batT(S).pl[R.striker(inn(S))]),rand(S,2));
 /* a whole ball without pictures; the user's side is played by the computer too */
 function auto(S){const n=inn(S);if(needBowler(S))R.setBowler(S.m,A.chooseBowler(S.m,R,bowT(S),rand(S,4)));if(n.over.length===0&&!S.fieldLock)autoField(S);const B=new Ball(S,aiBowl(S),{user:false});B.toEnd();return commit(S,B)}
-return{create,inPP,slotsOf,Ball,commit,auto,aiBowl,autoField,needBowler,view,men,legalField,team,inn,batT,bowT,mine,human,hand,rand,LEVEL,SWT,R,E,Q,A,num}})();
+return{create,inPP,slotsOf,Ball,commit,auto,aiBowl,autoField,needBowler,view,men,legalField,team,inn,batT,bowT,mine,human,hand,rand,LEVEL,LEVELM,lvl,SWT,R,E,Q,A,num}})();
 if(typeof module!=='undefined')module.exports=SIM;
 
 ;
