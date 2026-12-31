@@ -526,12 +526,12 @@ const aiBo=()=>{if(!coLive())return SIM.mine(S);const w=coW();return!!w&&!w.bo},
 const coEss=()=>{const w=coW();return w?[...new Set([w.ba,w.bo,co.hu])].filter(u=>u&&u!==co.u):[]},coSlow=()=>coEss().filter(u=>!(co.P[u]&&!co.P[u].gone&&co.P[u].at===coAt()&&co.P[u].rd)),coOk=()=>!coLive()||!!coW()&&!coSlow().length;
 const coSend=(t,o={})=>{if(!co)return;co.ev.push({...o,t,s:++co.sq,...(S&&S.ep?{ep:S.ep}:{})});coPush()};
 function coPush(){if(!co||!co.rm)return;const L=[],mx=co.rm.big||2300;let z=0;for(const e of co.ev){z+=JSON.stringify(e).length;if(z>mx&&L.length)break;L.push(e)}const a={};for(const u in co.P)if(!co.P[u].gone)a[u]=[co.P[u].ss,co.P[u].got];const v=co.on&&!!S;
-  co.rm.presence({g:3,u:co.u,n:co.n,b:co.me===0?1:0,ss:co.ss,h:co.h=(co.h||0)+1,ev:L,sq:co.sq,lo:co.ev.length?co.ev[0].s-1:co.sq,a,on:v&&!S.done,at:v?coAt():-1,rd:v&&ph==='ready'?1:0,k:v&&B&&B.co===co.u?[coAt(),B.k|0]:null,sm:v?I().runs*100+I().wk:0,st:co.st,p:co.rm.line&&co.rm.line()&&co.rm.line().id||'',mc:typeof VOX==='object'&&VOX.on?1:0,...(co.me===0?{lb:co.lb}:{})}).catch(()=>{})}
+  co.rm.presence({g:3,u:co.u,n:co.n,b:co.me===0?1:0,ss:co.ss,h:co.h=(co.h||0)+1,ev:L,sq:co.sq,lo:co.ev.length?co.ev[0].s-1:co.sq,a,on:v&&!S.done,at:v?coAt():-1,rd:v&&ph==='ready'?1:0,k:v&&B&&B.co===co.u?[coAt(),B.k|0]:null,sm:v?I().runs*100+I().wk:0,st:co.st,p:co.rm.line&&co.rm.line()&&co.rm.line().id||'',v:3,mc:typeof VOX==='object'&&VOX.on?1:0,...(co.me===0?{lb:co.lb}:{})}).catch(()=>{})}
 /* what the other phones say. It is only ever data: checked, and never put on the page as markup */
 function coHear(ps){if(!co)return;if(ps.some(p=>!p.sameTab&&p.presence&&p.presence.full===1))return coQuit('That room is full.');const N={};for(const p of ps){const x=p.presence;if(p.sameTab||p.kind==='agent'||!x||x.g!==3||!okUid(x.u)||x.u===co.u)continue;if(!N[x.u]||(p.updatedAt||0)>(N[x.u].t||0))N[x.u]={x,t:p.updatedAt||0}}
   const now=performance.now();for(const u in co.P)if(!N[u]&&!co.P[u].gone){co.P[u].gone=now;co.dirty=1}
   for(const u in N){const x=N[u].x;let P=co.P[u];if(!P){if(Object.keys(co.P).length>12)continue;P=co.P[u]={u,ss:x.ss,got:num_(x.sq)?x.sq:0,in:[]};co.dirty=1}else if(P.ss!==x.ss){P.ss=x.ss;P.got=num_(x.sq)?x.sq:0;P.in=[];P.ack=undefined;if(x.b&&co.on)co.ask=1}
-    P.gone=0;P.n=coName(x.n);P.at=x.at|0;P.rd=x.rd?1:0;P.on=!!x.on;P.sm=x.sm|0;P.k=Array.isArray(x.k)&&num_(x.k[0])&&num_(x.k[1])?x.k:null;P.st=coSt(x.st);P.pid=typeof x.p==='string'&&/^[\w-]{4,60}$/.test(x.p)?x.p:'';P.mc=!!x.mc;if(x.b){co.hu=u;if(x.lb&&co.me)co.lb=coLb(x.lb)}
+    P.gone=0;P.n=coName(x.n);P.at=x.at|0;P.rd=x.rd?1:0;P.on=!!x.on;P.sm=x.sm|0;P.k=Array.isArray(x.k)&&num_(x.k[0])&&num_(x.k[1])?x.k:null;P.st=coSt(x.st);P.pid=typeof x.p==='string'&&/^[\w-]{4,60}$/.test(x.p)?x.p:'';P.mc=!!x.mc;P.v=x.v|0;if(x.b){co.hu=u;if(x.lb&&co.me)co.lb=coLb(x.lb)}
     if(num_(x.lo)&&x.lo>P.got){P.got=x.lo;if(x.b&&co.on)co.ask=1}if(x.a&&Array.isArray(x.a[co.u])&&x.a[co.u][0]===co.ss&&num_(x.a[co.u][1]))P.ack=x.a[co.u][1];
     if(Array.isArray(x.ev))for(const e of x.ev)if(e&&num_(e.s)&&e.s===P.got+1){P.in.push(e);P.got=e.s;co.dirty=1}}
   const n0=co.ev.length;co.ev=co.ev.filter(e=>Object.values(co.P).some(P=>!P.gone&&P.ack!==undefined&&P.ack<e.s));if(n0!==co.ev.length&&co.ev.length)co.dirty=1;if(coBoss()&&!co.on)coSeats();if(!co.on&&ph==='idle'&&co.lobby)coLobby()}
@@ -560,7 +560,7 @@ function coMenu(note=''){if(typeof VOX==='object')VOX.end();ph='idle';const old=
   `<div class="row"><span>Your name</span><input id="con" maxlength="14" aria-label="Your name" ${INP}></div><div class="row"><span>New match</span>${Bt('m','Make a room','p')}</div><div class="row"><span>Join</span><input id="coc" maxlength="${CDL()}" placeholder="Code" aria-label="Room code" autocapitalize="characters" autocomplete="off" ${INP}>${Bt('j','Join')}${old&&CDR().test(old.code)?Bt('r','Go back to room '+old.code):''}</div>`),
   {b:home,m:()=>{if(coWeb())OCNET.back=false;try{localStorage.removeItem('oc-co-m')}catch(e){}coEnter(coCode(),0,nm())},j:()=>{const c=$('coc').value.trim().toUpperCase();CDR().test(c)?coEnter(c,1,nm()):coMenu('Type the '+(coWeb()?'six':'four')+' letters of the room code.')},r:()=>{if(coWeb())OCNET.back=true;coEnter(old.code,old.me?1:0,nm())}},true);if($('con'))$('con').value=old&&old.n||''}
 /* the room: two sides, who is in them, and the commentator's seat */
-function coLobby(force){if(!co)return;co.lobby=true;ph='idle';if(co.pick!==undefined&&!force)return;const lb=co.lb,boss=coBoss(),my=lb.seat[co.u],C=SQUADS.CLUBS,st=co.st,vx=typeof VOX==='object',nm=u=>esc(u===co.u?co.n+' (you)':co.P[u].n)+(vx&&(u===co.u?VOX.on:co.P[u].mc)?' <small style="color:#d3f245">mic on</small>':''),wait=!boss&&!co.hu,
+function coLobby(force){if(!co)return;co.lobby=true;ph='idle';if(co.pick!==undefined&&!force)return;const lb=co.lb,boss=coBoss(),my=lb.seat[co.u],C=SQUADS.CLUBS,st=co.st,vx=typeof VOX==='object',nm=u=>esc(u===co.u?co.n+' (you)':co.P[u].n)+(vx&&(u===co.u?VOX.on:co.P[u].mc)?' <small style="color:#d3f245">mic on</small>':'')+(u!==co.u&&vx&&co.P[u].v<3?' <small style="color:#ffb347">old version: close and open the game again</small>':''),wait=!boss&&!co.hu,
   side=s=>{const l=coIn(s),c=C[lb.tm[s]];return`<div style="border-left:6px solid ${c[2]};padding:2px 0 4px 12px"><h2 style="margin:0">${c[0]}</h2><p style="margin:4px 0 6px;color:#fff">${l.length?l.map(nm).join(', '):'<span style="color:var(--dim)">Nobody yet, the computer plays</span>'}</p><div class="row" style="margin:0">${my!==s&&l.length<3?Bt('j','Join this side','p',s):''}${my===s||boss?Bt('t','Change team','',s):''}</div></div>`},w=coIn(2),
   h=`<div class="row" style="margin:0 0 8px">${Bt('b','Leave')}<b>Room ${co.code}</b>${coWeb()?Bt('wa','Invite on WhatsApp','p')+Bt('cp','Copy the link'):'<em style="font-style:normal">Friends tap Play together, then Join.</em>'}<em id="cok" style="font-style:normal"></em></div>`+
   (wait?`<h2>Looking for the room</h2><p>Check the code if this takes long. The friend who made the room must have the game open.</p>`:
@@ -671,6 +671,20 @@ const VOX=(()=>{let mic=null,on=false,team=false,err='',hush=null,ax=null,busy=f
 $('mic').addEventListener('click',()=>{VOX.flip();$('mic').blur()});$('mto').addEventListener('click',()=>{VOX.team();$('mto').blur()});
 /* the screen stays awake while friends are playing */
 let wake_=null;setInterval(async()=>{try{if(co&&!document.hidden&&navigator.wakeLock&&!wake_){wake_=await navigator.wakeLock.request('screen');wake_.addEventListener('release',()=>wake_=null)}else if(!co&&wake_){const w=wake_;wake_=null;w.release()}}catch(e){wake_=null}},4000);
+
+;
+/* the small sign beside the title on the main menu: is this the newest version, or is it still coming down? */
+const UPD=(()=>{let t='',c='#b3c1be',had=false,done=false;const G='#d3f245',O='#ffb347';
+  const show=()=>{const e=document.getElementById('upd');if(e){e.textContent=t;e.style.color=c;e.style.borderColor=c;e.hidden=!t}},set=(a,b)=>{t=a;c=b;show()},ready=()=>{done=true;if(!navigator.onLine)return set('No internet. You can play alone',O);set('\u2713 Live voice ready',G)};
+  const free=()=>typeof co!=='undefined'&&!co&&typeof ph!=='undefined'&&ph==='idle'&&!!document.getElementById('upd');
+  const S_=navigator.serviceWorker;if(!S_){ready();return{show}}had=!!S_.controller;let fresh=false;
+  /* the new version is on the phone: start again in it as soon as he is on the main menu and not in the middle of something */
+  const swap=()=>{if(!fresh)return;if(free())location.reload();else setTimeout(swap,1500)};
+  S_.addEventListener('message',e=>{const p=e.data&&e.data.oc;if(typeof p==='number'&&!fresh&&!done)set((had?'Updating ':'Saving to this phone ')+Math.min(99,Math.max(0,Math.round(p)))+'%',O)});
+  S_.addEventListener('controllerchange',()=>{if(had){fresh=true;set('Updated. Starting again',G);setTimeout(swap,900)}else{had=true;ready()}});
+  const go=()=>{set('Checking for updates',c);S_.register('sw.js',{updateViaCache:'none'}).then(r=>{const w=()=>{const n=r.installing||r.waiting;if(!n)return false;done=false;set(had?'Updating 0%':'Saving to this phone 0%',O);n.addEventListener('statechange',()=>{if(n.state==='redundant'&&!fresh)set('Update stopped. Check your internet',O)});return true};r.addEventListener('updatefound',w);
+    if(!w())r.update().then(()=>{if(!r.installing&&!r.waiting&&!fresh)ready()},()=>{if(!r.installing&&!fresh)set(navigator.onLine?'Could not check for updates':'No internet. Playing the saved game',O)})}).catch(()=>set('',c))};
+  document.readyState==='complete'?go():addEventListener('load',go);return{show,get text(){return t}}})();
 
 ;
 /* What you see and touch. It reads the match from SIM and never decides a result. */
@@ -791,7 +805,7 @@ const BMS=[['simple','Simple'],['full','Full control'],['swipe','Swipe']],BMT={s
 function home(){
   if(co)return coQuit();S=null;B=null;applySty(ui.sty);fixPlan();
   ph='idle';setTime(ui.tod);const sv=saved();
-  screen(`<h1>Our Cricket</h1>
+  screen(`<h1>Our Cricket<span id="upd" hidden style="display:inline-block;vertical-align:middle;margin-left:14px;border:1.5px solid;border-radius:20px;padding:5px 12px;font:600 14px/1.2 Saira,system-ui,sans-serif"></span></h1>
   <div class="row"><span>Match</span>${Bt('tm',TM[0].n+' v '+TM[1].n+', change')}${tog('ov',5,'5 overs',ui.ov===5)}${tog('ov',10,'10 overs',ui.ov===10)}</div>
   <div class="row"><span>Ground</span>${[['day','Day'],['eve','Evening'],['night','Night']].map(([k,n])=>tog('td',k,n,ui.tod===k)).join('')}</div>
   <div class="row"><span>Pitch</span>${[['green','Green, for pace'],['flat','Flat'],['dry','Dry, for spin']].map(([k,n])=>tog('pt',k,n,ui.pit===k)).join('')}</div>
@@ -799,7 +813,7 @@ function home(){
   <div class="row"><span>Batting</span>${BMS.map(([k,n])=>tog('bm',k,n,ui.bm===k)).join('')}</div>
   <div class="row"><span>Running</span>${tog('mn',1,'You call',ui.man)}${tog('mn',0,'Automatic',!ui.man)}</div>
   <div class="row">${Bt('go','Pick your team','p')}${sv?Bt('re','Continue saved match'):''}${Bt('co','Play together')}${Bt('pl','Players')}${Bt('how','How to play')}${Bt('vol','Sound and settings')}${Bt('rv','Give your opinion')}</div>${fell?'<p id="cred">The phone ran short of memory last time, so the graphics are lighter now.</p>':''}<p id="cred">Created by Zain Khan</p>`,
-  {tm:()=>teams(0),ov:v=>{ui.ov=+v;pickO=0;save();home()},td:v=>{ui.tod=v;home()},pt:v=>{ui.pit=v;home()},lv:v=>{ui.lvl=+v;home()},bm:v=>{ui.bm=v;save();home()},mn:v=>{ui.man=v==='1';home()},go:()=>{if(!ui.sv){sheet('sty');ui.sv=1;save()}else sheet()},re:()=>{S=sv;resume()},pl:()=>players(0,2),how,vol:()=>volume(home),rv:()=>review(home),co:()=>coMenu()});
+  {tm:()=>teams(0),ov:v=>{ui.ov=+v;pickO=0;save();home()},td:v=>{ui.tod=v;home()},pt:v=>{ui.pit=v;home()},lv:v=>{ui.lvl=+v;home()},bm:v=>{ui.bm=v;save();home()},mn:v=>{ui.man=v==='1';home()},go:()=>{if(!ui.sv){sheet('sty');ui.sv=1;save()}else sheet()},re:()=>{S=sv;resume()},pl:()=>players(0,2),how,vol:()=>volume(home),rv:()=>review(home),co:()=>coMenu()});if(typeof UPD==='object')UPD.show();
 }
 function teams(k){screen(`<div class="row" style="margin:0 0 8px">${Bt('b','Done','p')}${tog('k',0,'Your team',k===0)}${tog('k',1,'Against',k===1)}</div><p style="margin:0 0 8px;max-width:none">${k?'Who do you play against?':'Which team do you play for? Zain, Fahad and Faisal come with you.'}</p>${teamGrid(ui.t[k],ui.t[1-k])}`,{b:()=>{save();home()},k:v=>teams(+v),t:v=>{v=+v;if(v===ui.t[1-k])return;ui.t[k]=v;save();applySty(ui.sty);teams(k)}},true)}
 function players(t,i){const Tm=TM[t],p=Tm.pl[i],G=[['bat','Batting'],['bowl','Bowling'],['field','Fielding'],['mind','Mind']];
